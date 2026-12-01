@@ -342,6 +342,7 @@ return {
       pickers = {
         find_files = {
           theme = "ivy",
+          find_command = { "fd", "--type", "f", "--color", "never", "--hidden", "--exclude", ".git" },
         },
       },
     },
