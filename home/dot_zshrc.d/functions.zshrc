@@ -133,7 +133,7 @@ tfclean() {
   -o -type f -name '.terraform.lock.hcl' -delete
 }
 
-prs-by-day() {
+prs-by-date() {
   local today opened closed
 
   today="${1}"
