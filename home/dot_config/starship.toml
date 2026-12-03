@@ -1,5 +1,9 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
+# Same order as starship's default `$all`, but with the worktree marker slotted
+# in straight after the branch rather than down among the other custom modules.
+format = "$username$hostname$localip$shlvl$singularity$kubernetes$nats$directory$vcsh$fossil_branch$fossil_metrics$git_branch${custom.git_worktree}$all"
+
 [aws]
 symbol = " "
 
@@ -87,6 +91,16 @@ symbol = " "
 
 [git_commit]
 tag_symbol = '  '
+
+# Linked worktrees (e.g. from git-wt) have a per-worktree git dir that differs
+# from the repo's common dir; a regular checkout has the two the same.
+[custom.git_worktree]
+when = '[ "$(git rev-parse --path-format=absolute --git-dir)" != "$(git rev-parse --path-format=absolute --git-common-dir)" ]'
+require_repo = true
+shell = ["sh"]
+symbol = "󰙅 "
+style = "bold yellow"
+format = "[$symbol]($style) "
 
 [golang]
 symbol = " "
