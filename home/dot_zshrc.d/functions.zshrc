@@ -413,3 +413,27 @@ tgplan() {
 
   return "${rc}"
 }
+
+tm-follow() {
+  local cmd=${1:?usage: tm-follow <process-name> [lines] [interval]}
+  local n=${2:-5}
+  local interval=${3:-2}
+  local seen=' ' panes out id pcmd target
+
+  while :; do
+    panes=$(tmux list-panes -a -F '#{pane_id} #{pane_current_command} #{session_name}:#{window_index}.#{pane_index}')
+    out=''
+    while read -r id pcmd target; do
+      if [[ $pcmd == "$cmd" ]]; then
+        [[ $seen == *" $id "* ]] || seen+="$id "
+        out+=$(printf '\033[1;36m== %s ==\033[0m' "$target")$'\n'
+        out+=$(tmux capture-pane -p -J -t "$id" | grep -v '^[[:space:]]*$' | tail -n "$n")$'\n\n'
+      elif [[ $seen == *" $id "* ]]; then
+        out+=$(printf '\033[1;32m== %s == DONE\033[0m' "$target")$'\n\n'
+      fi
+    done <<< "$panes"
+    clear
+    printf '%s' "$out"
+    sleep "$interval"
+  done
+}
