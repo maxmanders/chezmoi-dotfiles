@@ -41,7 +41,6 @@ tags*
 nvim/spell
 pyrightconfig.json
 .terragrunt-cache/
-.terraform.lock.hcl
 
 **/.claude/settings.local.json
 mise.local.toml
