@@ -9,22 +9,25 @@ ghash() {
   git rev-parse --short head
 }
 
-repocd() {
-  local query
-
-  query="${1}"
+# List repo clones under the source dir: org/repo or org/group/repo. The depth
+# limit keeps out nested clones such as those in .terragrunt-cache.
+_repo_dirs() {
+  local src_dir
 
   src_dir="${HOME}/code/src/github"
   if [ ! -d "${src_dir}" ]; then
     src_dir="${HOME}/code/src/github.com"
   fi
 
+  fd --no-ignore --hidden --max-depth 4 --type d --glob ".git" \
+    "${src_dir}" --exec dirname 2>/dev/null
+}
 
-  repo_dirs=$(\
-    bkt --ttl 60m --stale 30m -- \
-      fd --no-ignore --hidden --type d --glob ".git" \
-      "${src_dir}" --exec dirname \
-  )
+repocd() {
+  local query repo_dirs
+
+  query="${1}"
+  repo_dirs=$(_repo_dirs)
 
   if [ -z "${query}" ]; then
     cd "$(echo "${repo_dirs}" | fzf)" || false
@@ -184,9 +187,7 @@ tm() {
 
   # --- 1. Pick a directory -------------------------------------------------
   local dir
-  local src_dir
-  src_dir="${HOME}/code/src/github"
-  dir=$(fd --type d --hidden --glob ".git" "${src_dir}" 2>/dev/null --exec dirname | fzf) || false
+  dir=$(_repo_dirs | fzf) || false
 
   [[ -z "${dir}" ]] && return 0
   dir="${dir:A}"
