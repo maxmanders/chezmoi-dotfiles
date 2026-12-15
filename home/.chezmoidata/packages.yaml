@@ -1,0 +1,142 @@
+# Packages for Linux hosts, which don't use Homebrew: apt for anything Ubuntu
+# 24.04 ships at a usable version, mise (dot_config/mise/conf.d/linux.toml)
+# for everything else, fetched from GitHub releases. macOS uses the Brewfile.
+#
+# Deliberately not carried over from the Brewfile:
+#   - libraries (aom, cairo, lib*, ...): apt resolves dependencies itself
+#   - pyenv, nvm, jenv: mise manages language runtimes instead
+#   - gnu-* / coreutils / findutils: already the native userland
+#   - mono, powershell, whisper.cpp, unbound, memcached: heavyweight or
+#     services rather than CLI tools; add back if actually needed
+#   - grip, httpstat, jsonlint, mermaid-cli, prettier, yaml-language-server,
+#     hf: PyPI/npm packages; add as pipx:/npm: entries in linux.toml if those
+#     registries are reachable
+packages:
+  linux:
+    # Minor version of the pkgs.k8s.io apt repo kubectl comes from; that repo
+    # is per-minor, so bump this to move to a newer kubectl.
+    kubernetes_version: "1.37"
+    apt:
+      # build toolchain
+      - autoconf
+      - automake
+      - build-essential
+      - cmake
+      - pkgconf
+      # shell
+      - bash-completion
+      - fish
+      - zsh
+      - zsh-syntax-highlighting
+      - zoxide
+      # core utilities
+      - curl
+      - dos2unix
+      - less
+      - most
+      - pcregrep
+      - psmisc
+      - rlwrap
+      - rsync
+      - silversearcher-ag
+      - source-highlight
+      - telnet
+      - trash-cli
+      - tree
+      - unzip
+      - wget
+      - xz-utils
+      # git
+      - git
+      - git-crypt
+      - git-filter-repo
+      - git-lfs
+      - git-quick-stats
+      - hub
+      - tig
+      # editors, search and code navigation
+      - cscope
+      - ripgrep
+      - universal-ctags
+      - vim
+      # data and text processing
+      - cloc
+      - csvkit
+      - gron
+      - jq
+      - pandoc
+      - yamllint
+      # languages and runtimes (mise handles node/python)
+      - golang-go
+      - lua5.4
+      - maven
+      - pipenv
+      - pipx
+      - protobuf-compiler
+      - python3-argcomplete
+      - rbenv
+      - ruby
+      - ruby-build
+      # linting and testing
+      - bats
+      - shellcheck
+      # networking
+      - httpie
+      - mosh
+      - mtr-tiny
+      - nmap
+      - pssh
+      - sipcalc
+      - tcptraceroute
+      - tshark
+      # containers and cloud
+      - amazon-ecr-credential-helper
+      - ansible
+      - docker-compose-v2
+      - kubectl
+      # monitoring
+      - btop
+      - htop
+      - multitail
+      # security
+      - gnupg
+      - pinentry-curses
+      - yubikey-manager
+      - yubikey-personalization
+      # databases
+      - pgcli
+      - unixodbc
+      # media and documents
+      - advancecomp
+      - asciidoctor
+      - asciinema
+      - ffmpeg
+      - flac
+      - fontforge
+      - gifsicle
+      - graphviz
+      - highlight
+      - imagemagick
+      - jhead
+      - mediainfo
+      - netpbm
+      - sox
+      - tesseract-ocr
+      # browsers and file managers
+      - lynx
+      - ranger
+      - w3m
+      # fun
+      - cowsay
+      - figlet
+    krew:
+      - cert-manager
+      - cnpg
+      - explore
+      - get-all
+      - node-shell
+      - pod-lens
+      - pod-shell
+      - stern
+      - tail
+      - tree

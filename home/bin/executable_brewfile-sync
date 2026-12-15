@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Reconcile the chezmoi-managed Brewfile.tmpl against what's actually
-# installed on this machine. brew bundle dump can't write into a templated
-# Brewfile, so this reports the drift instead and leaves placement (common
-# vs OS-specific block) to a human. Suggested lines keep their full
-# arguments (e.g. `mas "Slack", id: 803453959`) so they're paste-ready.
+# Reconcile the chezmoi-managed Brewfile (macOS only; Linux hosts use apt
+# and mise) against what's actually installed on this machine. brew bundle
+# dump would discard the Brewfile's comments and grouping, so this reports
+# the drift instead and leaves placement to a human. Suggested lines keep
+# their full arguments (e.g. `mas "Slack", id: 803453959`) so they're
+# paste-ready.
 set -euo pipefail
 
 target="$HOME/Brewfile"
@@ -44,12 +45,11 @@ remove_keys="$(comm -23 <(cut -f1 <<<"$declared") <(cut -f1 <<<"$installed"))"
 to_add="$(filter_by_keys <(echo "$add_keys") <<<"$installed")"
 to_remove="$(filter_by_keys <(echo "$remove_keys") <<<"$declared")"
 
-echo "Brewfile.tmpl: $source_file"
-echo "this machine:  $(chezmoi execute-template '{{ .chezmoi.os }}')"
+echo "Brewfile: $source_file"
 echo
 
 if [[ -n "$add_keys" ]]; then
-  echo "Installed but not declared — add to the common or OS-specific block:"
+  echo "Installed but not declared — add to the Brewfile:"
   echo "$to_add" | sed 's/^/  /'
   echo
 fi

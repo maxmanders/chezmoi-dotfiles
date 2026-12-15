@@ -50,7 +50,13 @@
   required = true
   process = git-lfs filter-process
 [credential]
+{{- if eq .chezmoi.os "darwin" }}
   helper = osxkeychain
+{{- else }}
+  # Headless hosts have no keyring daemon for libsecret, so hold credentials
+  # in memory for an hour instead. GitHub goes via gh below either way.
+  helper = cache --timeout=3600
+{{- end }}
 [push]
   autoSetupRemote = true
 [fetch]

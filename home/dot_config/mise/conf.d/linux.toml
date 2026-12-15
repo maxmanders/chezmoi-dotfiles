@@ -1,0 +1,85 @@
+# Linux-only CLI tools that Ubuntu 24.04 either doesn't package or packages
+# too old/under a different name (bat→batcat, fd→fdfind, apt's fzf predates
+# `fzf --zsh`, apt's yq is a different tool). On macOS these come from the
+# Brewfile, so chezmoi ignores this file there. apt packages live in
+# .chezmoidata/packages.yaml.
+#
+# Backends are pinned explicitly (rather than registry short names) so each
+# tool is fetched from its GitHub releases. kubectl publishes no GitHub
+# release assets, so it comes from the pkgs.k8s.io apt repo instead.
+[tools]
+# shell
+"aqua:atuinsh/atuin" = "latest"
+"aqua:junegunn/fzf" = "latest"
+"aqua:lsd-rs/lsd" = "latest"
+"aqua:sharkdp/bat" = "latest"
+"aqua:sharkdp/fd" = "latest"
+"aqua:starship/starship" = "latest"
+
+# editor
+"aqua:neovim/neovim" = "latest"
+"aqua:tree-sitter/tree-sitter" = "latest"
+
+# git and GitHub
+"aqua:cli/cli" = "latest"
+"aqua:dandavison/delta" = "latest"
+"aqua:github/copilot-cli" = "latest"
+"aqua:jesseduffield/lazygit" = "latest"
+"aqua:twpayne/chezmoi" = "latest"
+
+# data and text processing
+"aqua:charmbracelet/glow" = "latest"
+"aqua:duckdb/duckdb" = "latest"
+"aqua:homeport/dyff" = "latest"
+"aqua:mikefarah/yq" = "latest"
+"aqua:PaulJuliusMartinez/jless" = "latest"
+"aqua:google/yamlfmt" = "latest"
+"github:alexhallam/tv" = "latest"
+"github:YS-L/csvlens" = "latest"
+
+# development
+"aqua:casey/just" = "latest"
+"aqua:jdx/usage" = "latest"
+"aqua:mike-engel/jwt-cli" = "latest"
+"aqua:yarnpkg/yarn" = "latest" # classic; node 25 dropped corepack. markdown-preview.nvim builds with it
+"bun" = "latest"
+"github:asciinema/agg" = "latest"
+"github:DarthSim/overmind" = "latest"
+"github:ivaaaan/smug" = "latest"
+
+# linting and security
+"aqua:anchore/grype" = "latest"
+"aqua:aquasecurity/trivy" = "latest"
+"aqua:hadolint/hadolint" = "latest"
+"aqua:rhysd/actionlint" = "latest"
+
+# Kubernetes
+"aqua:bitnami/sealed-secrets" = "latest"
+"aqua:cert-manager/cmctl" = "latest"
+"aqua:danielfoehrKn/kubeswitch" = "latest"
+"aqua:derailed/k9s" = "latest"
+"aqua:doitintl/kube-no-trouble" = "latest"
+"aqua:fluxcd/flux2" = "latest"
+"aqua:getsops/sops" = "latest"
+"aqua:kubecolor/kubecolor" = "latest"
+"aqua:kubernetes-sigs/krew" = "latest"
+"aqua:kubernetes-sigs/kustomize" = "latest"
+"aqua:mrjosh/helm-ls" = "latest"
+"aqua:viaduct-ai/kustomize-sops" = "latest"
+"github:kdash-rs/kdash" = "latest"
+
+# cloud and infrastructure
+"aqua:digitalocean/doctl" = "latest"
+"aqua:dineshba/tf-summarize" = "latest"
+"aqua:ekristen/aws-nuke" = "latest"
+"aqua:fwdcloudsec/granted" = "latest"
+"aqua:peak/s5cmd" = "latest"
+"aqua:terraform-docs/terraform-docs" = "latest"
+"github:grafana/loki" = { version = "latest", matching = "logcli" }
+"github:guessi/eks-ami-finder" = "latest"
+"github:projectdiscovery/pdtm" = "latest"
+"github:transcend-io/terragrunt-atlantis-config" = "latest"
+
+# system info
+"aqua:fastfetch-cli/fastfetch" = "latest"
+"aqua:o2sh/onefetch" = "latest"

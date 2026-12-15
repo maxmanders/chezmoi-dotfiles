@@ -5,6 +5,7 @@ tap "danielfoehrkn/switch", trusted: { formulae: ["switcher"] }
 tap "fluxcd/tap"
 tap "glincker/tap"
 tap "guessi/tap"
+tap "home-operations/tap"
 tap "kdash-rs/kdash"
 tap "oven-sh/bun"
 tap "universal-ctags/universal-ctags", trusted: true
@@ -342,6 +343,8 @@ brew "lynx"
 brew "lzo"
 # Utility for directing compilation
 brew "make"
+# Mac App Store command-line interface
+brew "mas"
 # Java-based project management
 brew "maven"
 # Unified display of technical and tag data for audio/video
@@ -410,6 +413,8 @@ brew "perl"
 brew "pgcli"
 # Passphrase entry dialog utilizing the Assuan protocol
 brew "pinentry"
+# Pinentry for GPG on Mac
+brew "pinentry-mac"
 # Python dependency management tool
 brew "pipenv"
 # Execute binaries from Python packages in isolated environments
@@ -440,6 +445,8 @@ brew "ranger"
 brew "rbenv"
 # Library for command-line editing
 brew "readline"
+# Reattach process (e.g., tmux) to background
+brew "reattach-to-user-namespace"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
 # Readline wrapper: adds readline support to tools that lack it
@@ -480,6 +487,8 @@ brew "ssh-copy-id"
 brew "starship"
 # Traceroute implementation using TCP packets
 brew "tcptraceroute"
+# User interface to the TELNET protocol
+brew "telnet"
 # Tool to generate documentation from Terraform modules
 brew "terraform-docs"
 # Improve Terraform's plan output
@@ -494,10 +503,14 @@ brew "tf-summarize"
 brew "the_silver_searcher"
 # Open video compression format
 brew "theora"
+# CLI csv pretty printer
+brew "tidy-viewer"
 # Text interface for Git repositories
 brew "tig"
 # Terminal multiplexer
 brew "tmux"
+# CLI tool that moves files or folder to the trash
+brew "trash"
 # Display directories as trees (with optional color/HTML output)
 brew "tree"
 # Incremental parsing library
@@ -588,6 +601,19 @@ cask "azure-cli", trusted: true
 cask "claude-code"
 # Brings the power of Copilot coding agent directly to your terminal
 cask "copilot-cli"
+cask "font-fira-code"
+cask "font-fira-code-nerd-font"
+cask "font-fira-mono"
+cask "font-jetbrains-mono-nerd-font"
+# Set of tools to manage resources and applications hosted on Google Cloud
+cask "gcloud-cli"
+# Hide menu bar icons
+cask "hiddenbar"
+# Render and diff Flux GitOps repositories offline, without a cluster
+cask "home-operations/tap/flate", trusted: true
+cask "powershell"
+# Menu bar manager
+cask "thaw"
 
 # --- kubectl plugins (krew) ---
 krew "cert-manager"
@@ -600,36 +626,6 @@ krew "pod-shell"
 krew "stern"
 krew "tail"
 krew "tree"
-
-{{- if eq .chezmoi.os "darwin" }}
-
-# --- Taps ---
-tap "home-operations/tap"
-
-# --- Formulae ---
-# Hide menu bar icons
-cask "hiddenbar"
-# Mac App Store command-line interface
-brew "mas"
-# Reattach process (e.g., tmux) to background
-brew "reattach-to-user-namespace"
-# User interface to the TELNET protocol
-brew "telnet"
-# CLI tool that moves files or folder to the trash
-brew "trash"
-
-# --- Casks ---
-cask "font-fira-code"
-cask "font-fira-code-nerd-font"
-cask "font-fira-mono"
-cask "font-jetbrains-mono-nerd-font"
-# Set of tools to manage resources and applications hosted on Google Cloud
-cask "gcloud-cli"
-# Render and diff Flux GitOps repositories offline, without a cluster
-cask "home-operations/tap/flate", trusted: true
-cask "powershell"
-# Menu bar manager
-cask "thaw"
 
 # --- Mac App Store apps ---
 mas "1Password for Safari", id: 1569813296
@@ -645,13 +641,3 @@ mas "Slack", id: 803453959
 mas "SnippetsLab", id: 1006087419
 mas "Todoist", id: 585829637
 mas "Triode", id: 1450027401
-{{- end }}
-
-{{- if eq .chezmoi.os "linux" }}
-
-# --- Formulae ---
-# Dependency of other Linux formulae
-brew "node"
-# freedesktop.org trashcan CLI — Linux equivalent of macOS's `trash`
-brew "trash-cli"
-{{- end }}

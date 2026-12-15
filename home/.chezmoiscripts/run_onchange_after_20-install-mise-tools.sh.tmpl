@@ -1,0 +1,63 @@
+{{- if eq .chezmoi.os "linux" -}}
+#!/usr/bin/env bash
+# Bootstrap mise from its GitHub release if it isn't installed, then install
+# everything in ~/.config/mise and the krew plugins in
+# .chezmoidata/packages.yaml. Re-runs whenever any of these change:
+#   config.toml: {{ include "dot_config/mise/config.toml" | sha256sum }}
+#   linux.toml:  {{ include "dot_config/mise/conf.d/linux.toml" | sha256sum }}
+#   krew:        {{ .packages.linux.krew | join " " }}
+#
+# Without mise-versions.jdx.dev, mise resolves versions via the GitHub API,
+# which allows 60 unauthenticated requests an hour. mise picks up a token
+# from `gh auth login` automatically; before gh is installed, export
+# GITHUB_TOKEN for the first run.
+set -euo pipefail
+
+mkdir -p "${HOME}/.local/bin"
+export PATH="${HOME}/.local/bin:${PATH}"
+
+if ! command -v mise >/dev/null 2>&1; then
+  case "$(uname -m)" in
+    x86_64) arch=x64 ;;
+    aarch64) arch=arm64 ;;
+    *) echo "error: unsupported architecture $(uname -m)" >&2; exit 1 ;;
+  esac
+
+  release_url="$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/jdx/mise/releases/latest)"
+  version="${release_url##*/}"
+  asset="mise-${version}-linux-${arch}.tar.gz"
+  base_url="https://github.com/jdx/mise/releases/download/${version}"
+
+  tmp="$(mktemp -d)"
+  trap 'rm -rf "${tmp}"' EXIT
+  curl -fsSL -o "${tmp}/${asset}" "${base_url}/${asset}"
+  curl -fsSL "${base_url}/SHASUMS256.txt" \
+    | awk -v asset="${asset}" '$2 == asset || $2 == "./" asset { print $1 "  " asset }' \
+    > "${tmp}/SHASUMS256.txt"
+  if [[ ! -s "${tmp}/SHASUMS256.txt" ]]; then
+    echo "error: no checksum for ${asset} in SHASUMS256.txt" >&2
+    exit 1
+  fi
+  (cd "${tmp}" && sha256sum --check --quiet SHASUMS256.txt)
+  tar -xzf "${tmp}/${asset}" -C "${tmp}"
+  install -m 0755 "${tmp}/mise/bin/mise" "${HOME}/.local/bin/mise"
+fi
+
+# Some tools in the shared config.toml download from hosts other than
+# github.com and may be unreachable; don't let them block the rest.
+if ! mise install --yes; then
+  echo "warning: some mise tools failed to install; fix and re-run 'mise install'" >&2
+fi
+
+# Call krew by path: `mise exec` would retry installing any tools that just
+# failed above, and abort.
+if krew="$(mise which krew 2>/dev/null)"; then
+  "${krew}" update
+  installed="$("${krew}" list 2>/dev/null)"
+  for plugin in {{ .packages.linux.krew | join " " }}; do
+    if ! grep -qx "${plugin}" <<<"${installed}"; then
+      "${krew}" install "${plugin}"
+    fi
+  done
+fi
+{{ end -}}

@@ -1,0 +1,64 @@
+{{- if eq .chezmoi.os "linux" -}}
+#!/usr/bin/env bash
+# Install the apt packages listed in .chezmoidata/packages.yaml. chezmoi
+# re-runs this whenever the rendered list changes; only missing packages are
+# installed, so an up-to-date host isn't prompted for sudo.
+set -euo pipefail
+
+packages=(
+{{- range .packages.linux.apt }}
+  {{ . | quote }}
+{{- end }}
+)
+
+is_installed() {
+  dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'ok installed'
+}
+
+sudo=""
+if (( EUID != 0 )); then
+  sudo="sudo"
+fi
+
+missing=()
+for package in "${packages[@]}"; do
+  # Hosts with Docker from download.docker.com already have compose via
+  # docker-compose-plugin, which owns the same file as Ubuntu's package
+  if [[ "${package}" == docker-compose-v2 ]] && is_installed docker-compose-plugin; then
+    continue
+  fi
+  if ! is_installed "${package}"; then
+    missing+=("${package}")
+  fi
+done
+
+# kubectl isn't in Ubuntu's archive; it comes from the upstream repo, which
+# is versioned per Kubernetes minor release.
+k8s_keyring=/etc/apt/keyrings/kubernetes-apt-keyring.gpg
+k8s_list=/etc/apt/sources.list.d/kubernetes.list
+k8s_repo="https://pkgs.k8s.io/core:/stable:/v{{ .packages.linux.kubernetes_version }}/deb/"
+k8s_entry="deb [signed-by=${k8s_keyring}] ${k8s_repo} /"
+if [[ "$(cat "${k8s_list}" 2>/dev/null)" != "${k8s_entry}" ]]; then
+  for package in curl gnupg; do
+    if ! is_installed "${package}"; then
+      ${sudo} apt-get update
+      ${sudo} env DEBIAN_FRONTEND=noninteractive apt-get install -y curl gnupg
+      break
+    fi
+  done
+  ${sudo} install -d -m 0755 /etc/apt/keyrings
+  curl -fsSL "${k8s_repo}Release.key" | ${sudo} gpg --dearmor --yes -o "${k8s_keyring}"
+  ${sudo} chmod 0644 "${k8s_keyring}"
+  echo "${k8s_entry}" | ${sudo} tee "${k8s_list}" >/dev/null
+  # Pick up the new minor version even if an older kubectl is installed
+  missing+=(kubectl)
+fi
+
+if (( ${#missing[@]} == 0 )); then
+  exit 0
+fi
+
+echo "Installing apt packages: ${missing[*]}"
+${sudo} apt-get update
+${sudo} env DEBIAN_FRONTEND=noninteractive apt-get install -y "${missing[@]}"
+{{ end -}}

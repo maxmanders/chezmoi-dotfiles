@@ -1,0 +1,3 @@
+# Ubuntu's /etc/zsh/zshrc runs its own uncached compinit before ~/.zshrc,
+# doubling the cost of the one .zshrc already does. No-op on macOS.
+skip_global_compinit=1

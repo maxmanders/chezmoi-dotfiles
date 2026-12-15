@@ -1,9 +1,11 @@
 # Deduplicate PATH entries
 typeset -U path
 
-export HOMEBREW_PREFIX=/opt/homebrew
-if [[ "$(uname)" == "Linux" ]]; then
-  export HOMEBREW_PREFIX=/home/linuxbrew/.linuxbrew
+# Homebrew is macOS-only — Linux hosts get their tools from apt and mise
+# instead (see .chezmoidata/packages.yaml), so anything below that uses
+# HOMEBREW_PREFIX must cope with it being empty.
+if [[ -d /opt/homebrew ]]; then
+  export HOMEBREW_PREFIX=/opt/homebrew
 fi
 
 export HOMEBREW_NO_AUTO_UPDATE=1
@@ -25,7 +27,11 @@ autoload -Uz _zinit
 # fpath (must be complete before compinit runs)
 ###############################################################################
 fpath=(${HOME}/.zshrc.d/completions/ $fpath)
-fpath=(${HOMEBREW_PREFIX}/share/zsh/site-functions $fpath)
+# (apt packages install into /usr/share/zsh/vendor-completions, which is
+# already on the default fpath)
+if [[ -n "${HOMEBREW_PREFIX}" ]]; then
+  fpath=(${HOMEBREW_PREFIX}/share/zsh/site-functions $fpath)
+fi
 
 if command -v assume >/dev/null 2>&1; then
   fpath=(${HOME}/.granted/zsh_autocomplete/assume/ $fpath)
@@ -66,6 +72,7 @@ compinit -C -d "${HOME}/.cache/zsh/zcompdump"
 # there) 14 times; without it, ggpull/gup and friends fail with
 # "command not found: git_current_branch")
 ###############################################################################
+zstyle :omz:plugins:ssh-agent agent-forwarding yes
 zinit snippet OMZL::key-bindings.zsh
 zinit snippet OMZL::history.zsh
 zinit snippet OMZL::directories.zsh
@@ -121,7 +128,12 @@ zinit ice wait'2a' lucid; zinit snippet OMZP::terraform
 ###############################################################################
 _load_deferred_completers() {
   autoload -Uz bashcompinit && bashcompinit
-  source ${HOMEBREW_PREFIX}/opt/python-argcomplete/share/bash-completion/completions/python-argcomplete
+  local argcomplete
+  for argcomplete in \
+    ${HOMEBREW_PREFIX}/opt/python-argcomplete/share/bash-completion/completions/python-argcomplete \
+    /usr/lib/python3/dist-packages/argcomplete/bash_completion.d/_python-argcomplete; do
+    [[ -r "${argcomplete}" ]] && source "${argcomplete}" && break
+  done
   complete -o nospace -C terraform terraform
   complete -C terragrunt terragrunt
   add-zsh-hook -d precmd _load_deferred_completers
@@ -172,7 +184,7 @@ _zsh_eval_cache mise mise completion zsh
 
 
 # Generated for pdtm. Do not edit.
-export PATH=$PATH:/Users/max/.pdtm/go/bin
+export PATH=$PATH:${HOME}/.pdtm/go/bin
 
 source <(switcher init zsh)
 source <(switch completion zsh)

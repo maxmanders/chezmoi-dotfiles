@@ -57,8 +57,8 @@ function gdef() {
 
 function defang() {
   case "$1" in
-    "-r") echo "$2" | sed 's/hxxp/http/g' | sed 's/\[:\/\/\]/:\/\//g' | sed 's/\[\.\]/\./g' | tee >(pbcopy) ;;
-    *) echo "$1" | sed 's/http/hxxp/g' | sed 's/:\/\//\[:\/\/\]/g' | sed 's/\./[\.]/g' | tee >(pbcopy) ;;
+    "-r") echo "$2" | sed 's/hxxp/http/g' | sed 's/\[:\/\/\]/:\/\//g' | sed 's/\[\.\]/\./g' | tee >(clipcopy) ;;
+    *) echo "$1" | sed 's/http/hxxp/g' | sed 's/:\/\//\[:\/\/\]/g' | sed 's/\./[\.]/g' | tee >(clipcopy) ;;
   esac
 }
 
@@ -410,7 +410,7 @@ tgplan() {
     print -r -- '```'
     print
     print -r -- '</details>'
-  } | tee >(pbcopy)
+  } | tee >(clipcopy)
 
   return "${rc}"
 }
