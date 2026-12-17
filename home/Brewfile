@@ -370,7 +370,7 @@ brew "multitail"
 # Text-based UI library
 brew "ncurses"
 # Ambitious Vim-fork focused on extensibility and agility
-brew "neovim", args: ["HEAD"]
+brew "neovim"
 # Image manipulation
 brew "netpbm"
 # Low-level cryptographic library
