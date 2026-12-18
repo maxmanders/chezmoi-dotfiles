@@ -145,8 +145,8 @@ prs-by-date() {
     today="$(date +%F)"
   fi
 
-  opened="$(gh search prs --author=@me --created="$today" --limit 100 --json url,title)"
-  closed="$(gh search prs --author=@me --closed="$today"  --limit 100 --json url,title)"
+  opened="$(gh search prs --author=@me --created="$today" --limit 100 --json url,title -- -user:maxmanders)"
+  closed="$(gh search prs --author=@me --closed="$today" --limit 100 --json url,title -- -user:maxmanders)"
 
   jq -rn --argjson opened "$opened" --argjson closed "$closed" '
     ($opened | map({url, title, opened: true}))
