@@ -29,6 +29,8 @@ if [[ -r "${LESSPIPE}" ]]; then
 fi
 export LESS=' -R -X -F '
 source ${HOMEBREW_PREFIX:-/usr}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+# Default comment style (fg=black,bold) is barely visible on dark themes
+ZSH_HIGHLIGHT_STYLES[comment]='fg=245'
 
 # GNU man pages are already the default on Linux
 if [[ -n "${HOMEBREW_PREFIX}" ]]; then
