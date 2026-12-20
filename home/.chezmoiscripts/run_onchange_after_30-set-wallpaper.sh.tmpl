@@ -1,0 +1,8 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env bash
+# Set the desktop picture on every display. Re-runs whenever the image changes:
+#   nord.png: {{ include "private_dot_local/private_share/wallpapers/nord.png" | sha256sum }}
+set -euo pipefail
+
+osascript -e "tell application \"System Events\" to tell every desktop to set picture to POSIX file \"$HOME/.local/share/wallpapers/nord.png\""
+{{- end }}
