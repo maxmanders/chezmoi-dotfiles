@@ -203,6 +203,8 @@ brew "httpie"
 brew "httpstat"
 # Add GitHub support to git on the command-line
 brew "hub"
+# Hugo
+brew "hugo"
 # C/C++ and Java libraries for Unicode and globalization
 brew "icu4c@77"
 # Command-line tool to identify your public IP address
