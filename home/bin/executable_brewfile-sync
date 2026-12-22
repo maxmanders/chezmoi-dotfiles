@@ -5,6 +5,11 @@
 # the drift instead and leaves placement to a human. Suggested lines keep
 # their full arguments (e.g. `mas "Slack", id: 803453959`) so they're
 # paste-ready.
+#
+# "Installed but not declared" brew formulae are further filtered down to
+# `brew leaves` (formulae nothing else installed depends on). Transitive
+# build dependencies pulled in by other formulae (openssl@3, libpng, etc.)
+# are never worth declaring explicitly, so they're dropped from the report.
 set -euo pipefail
 
 target="$HOME/Brewfile"
@@ -39,8 +44,19 @@ filter_by_keys() {
 declared="$(chezmoi cat "$target" | entry_lines | tag_by_key | sort -u)"
 installed="$(brew bundle dump --file=- | entry_lines | tag_by_key | sort -u)"
 
-add_keys="$(comm -13 <(cut -f1 <<<"$declared") <(cut -f1 <<<"$installed"))"
+add_keys_raw="$(comm -13 <(cut -f1 <<<"$declared") <(cut -f1 <<<"$installed"))"
 remove_keys="$(comm -23 <(cut -f1 <<<"$declared") <(cut -f1 <<<"$installed"))"
+
+# Drop brew formulae that are only transitive build dependencies: nothing
+# worth adding to the Brewfile by hand if some other formula already pulls
+# it in. `brew leaves` lists formulae nothing else installed depends on;
+# non-brew entries (tap/cask/mas/vscode/whalebrew/krew) have no such concept
+# and pass through untouched.
+leaf_keys="$(brew leaves | sed 's/.*/brew "&"/' | sort -u)"
+non_brew_add_keys="$(grep -v '^brew ' <<<"$add_keys_raw" || true)"
+brew_add_keys="$(grep '^brew ' <<<"$add_keys_raw" || true)"
+brew_leaf_add_keys="$(comm -12 <(sort -u <<<"$brew_add_keys") <(echo "$leaf_keys"))"
+add_keys="$(printf '%s\n%s\n' "$non_brew_add_keys" "$brew_leaf_add_keys" | sed '/^$/d' | sort -u)"
 
 to_add="$(filter_by_keys <(echo "$add_keys") <<<"$installed")"
 to_remove="$(filter_by_keys <(echo "$remove_keys") <<<"$declared")"
