@@ -1,4 +1,5 @@
 # --- Taps ---
+tap "chainguard-dev/tap", trusted: true
 tap "common-fate/granted"
 tap "danielfoehrkn/switch", trusted: { formulae: ["switcher"] }
 tap "fluxcd/tap"
@@ -594,6 +595,8 @@ brew "oven-sh/bun/bun", trusted: true
 cask "1password-cli"
 # Microsoft Azure
 cask "azure-cli", trusted: true
+# Chainguard
+cask "chainguard-dev/tap/chainctl", trusted: true
 # Terminal-based AI coding assistant
 cask "claude-code"
 # Brings the power of Copilot coding agent directly to your terminal
