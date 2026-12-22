@@ -1,5 +1,4 @@
 # --- Taps ---
-tap "chainguard-dev/tap", trusted: true
 tap "common-fate/granted"
 tap "danielfoehrkn/switch", trusted: { formulae: ["switcher"] }
 tap "fluxcd/tap"
@@ -575,8 +574,6 @@ brew "zsh"
 brew "zsh-syntax-highlighting"
 
 # --- Formulae from third-party taps ---
-# CLI for the Chainguard Platform
-brew "chainguard-dev/tap/chainctl"
 # The easiest way to access your cloud.
 brew "common-fate/granted/granted", trusted: true
 # The kubectx for operators.
