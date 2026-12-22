@@ -611,6 +611,7 @@ cask "gcloud-cli"
 cask "hiddenbar"
 # Render and diff Flux GitOps repositories offline, without a cluster
 cask "home-operations/tap/flate", trusted: true
+cask "ngrok"
 cask "powershell"
 # Menu bar manager
 cask "thaw"
